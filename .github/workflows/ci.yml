@@ -34,6 +34,9 @@ jobs:
           yamllint .
           ansible-lint
 
+      - name: Test the PR-triage check-in client.
+        run: python3 tests/pr_triage_checkin_test.py
+
       - name: Syntax check playbook.
         run: |
           pip3 install ansible
