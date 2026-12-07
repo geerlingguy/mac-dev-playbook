@@ -286,9 +286,10 @@ local_llm_models:
 # Model used by the PR-triage check-in and the weekly smoke test.
 local_llm_triage_model: qwen3.6:35b-a3b
 # Installs and loads the PR-triage check-in agent when true.
-pr_triage_enabled: false
-# Triage webhook base URL, read by the check-in agent.
-pr_triage_n8n_url: ""
+pr_triage_enabled: true
+# Triage webhook base URL, read by the check-in agent. The playbook fails if
+# the agent is enabled and this is empty or a placeholder.
+pr_triage_n8n_url: "https://n8n.inf.dazzathewiz.com/webhook/triage"
 
 # Glob pattern to ansible task files to run after all other tasks are finished.
 post_provision_tasks:

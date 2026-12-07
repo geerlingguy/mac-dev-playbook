@@ -477,7 +477,7 @@ curl -s https://<host>/mcp-server/http \
 - **Ollama** from Homebrew, run by its own LaunchAgent (`com.dazzathewiz.ollama`). The agent is managed with `launchctl bootstrap`/`bootout`, never `brew services`.
 - **Models** from `local_llm_models`. A model is pulled only if it's missing and is never re-pulled, so models change only when you edit that list and re-run the playbook. Removing a model from the list doesn't delete it.
 - **Weekly upgrade** (`com.dazzathewiz.ollama-upgrade`, Sundays): `~/.local/bin/ollama-upgrade.sh` runs `brew upgrade ollama`, restarts the server if the version changed, then smoke-tests it: `/api/version` responds, a `think:false` chat with `local_llm_triage_model` returns parseable JSON, and `/api/ps` shows that model on the `mlx` runner. Results go to `~/Library/Logs/ollama/upgrade.log`. A failure also raises a macOS notification. There's no automatic rollback.
-- **PR-triage check-in client** at `~/.local/share/pr-triage/pr_triage_checkin.py`. Its agent (`com.dazzathewiz.pr-triage`) is installed only when `pr_triage_enabled: true`. While it's `false` (the default), the agent is booted out and its plist removed.
+- **PR-triage check-in client** at `~/.local/share/pr-triage/pr_triage_checkin.py`. Its agent (`com.dazzathewiz.pr-triage`) is installed only when `pr_triage_enabled: true`. While it's `false`, the agent is booted out and its plist removed.
 
 Never run `ollama signin`.
 
@@ -490,6 +490,24 @@ security add-generic-password -a "$USER" -s pr-triage-n8n -T /usr/bin/security -
 ```
 
 Then set `pr_triage_n8n_url` and `pr_triage_enabled: true`, and re-run the playbook.
+
+### PR-triage check-in agent
+
+The agent is **on**: `dazzathewiz.config.yml` sets `pr_triage_enabled: true` and `pr_triage_n8n_url` to the n8n triage webhook base URL (the client appends `/claim`, `/heartbeat` and `/result`). The URL is committed alongside the other service URLs in that file, and the play fails if the agent is enabled while it's empty or still a placeholder. The agent needs the [`pr-triage-n8n` Keychain item](#one-time-manual-step-create-the-keychain-item-pr-triage); without it each run logs `skip: no token in Keychain` and exits.
+
+Every 15 minutes the client claims up to 3 jobs, runs them on `local_llm_triage_model`, and submits results. It pre-validates each result the same way n8n does (same markdown normalisation, evidence length and substring checks, reason-code format, at most 3 reasons, exact body keys), so it doesn't send results n8n would reject. Every skip path (battery, memory pressure, no model server, n8n unreachable) exits 0 without doing anything.
+
+Check it:
+
+```bash
+launchctl print gui/$(id -u)/com.dazzathewiz.pr-triage
+```
+
+```bash
+tail -n 50 ~/Library/Logs/pr-triage/checkin.log
+```
+
+`launchctl print` should show the agent loaded with `TRIAGE_N8N_URL` in its environment. The log shows one line per posted job with n8n's `accepted=`/`reason=` reply, and never the payload or the token. Run the client's tests with `python3 tests/pr_triage_checkin_test.py`.
 
 ---
 

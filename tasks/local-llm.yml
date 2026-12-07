@@ -13,8 +13,10 @@
 # never re-pulled, so a model can't update silently.
 #
 # The pr-triage agent is installed only when pr_triage_enabled is true, and
-# booted out and removed when it is false. Its client script is always
-# installed. Its Keychain item is created by hand (see README).
+# booted out and removed when it is false. Enabling it requires
+# pr_triage_n8n_url; the play fails if that is empty or a placeholder. Its
+# client script is always installed. Its Keychain item is created by hand
+# (see README).
 #
 # Run on its own with:
 #   ansible-playbook main.yml -e @dazzathewiz.config.yml \
@@ -33,6 +35,20 @@
         local_llm_upgrade_script: "{{ ansible_facts.user_dir }}/.local/bin/ollama-upgrade.sh"
         local_llm_checkin_dir: "{{ ansible_facts.user_dir }}/.local/share/pr-triage"
         local_llm_api: http://127.0.0.1:11434
+
+    - name: Require the triage webhook URL when the pr-triage agent is enabled
+      assert:
+        that:
+          - pr_triage_n8n_url is defined
+          - pr_triage_n8n_url is string
+          - pr_triage_n8n_url | trim | length > 0
+          - "'REPLACE' not in pr_triage_n8n_url"
+          - pr_triage_n8n_url is match('^https?://')
+        fail_msg: >-
+          pr_triage_enabled is true but pr_triage_n8n_url is empty or a
+          placeholder. Set it to the triage webhook base URL (see README).
+        quiet: true
+      when: pr_triage_enabled | bool
 
     - name: Define the managed LaunchAgents
       set_fact:
