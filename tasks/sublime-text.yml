@@ -17,11 +17,13 @@
     src: templates/Package_Control.sublime-settings.j2
     dest: "{{ sublime_base_path }}/{{ sublime_config_path }}/Package Control.sublime-settings"
 
-- name: Ensure Sublime text user Preferences and theme are set.
+- name: Ensure Sublime text user preferences, key bindings, and snippets are set.
   copy:
     src: "files/sublime/{{ item }}"
     dest: "{{ sublime_base_path }}/{{ sublime_config_path }}/{{ item }}"
   loop:
+    - "Default (OSX).sublime-keymap"
+    - "hugo-figure.sublime-snippet"
     - "Markdown.sublime-settings"
     - "Plain text.sublime-settings"
     - "Preferences.sublime-settings"

@@ -1,0 +1,12 @@
+<snippet>
+    <content><![CDATA[
+{{< figure
+  src="${1:$SELECTION}"
+  alt="${2:TODO}"
+  width="${3:700}"
+  height="${4:auto}"
+  class="insert-image"
+>}}
+]]></content>
+    <tabTrigger>fig</tabTrigger>
+</snippet>
