@@ -1,0 +1,7 @@
+[
+    {
+        "keys": ["shift+alt+i"],
+        "command": "insert_snippet",
+        "args": { "name": "Packages/User/hugo-figure.sublime-snippet" }
+    }
+]
