@@ -4,4 +4,6 @@ roles:
   - name: geerlingguy.dotfiles
 
 collections:
+  - name: community.general
+    version: ">=8.3.0"
   - name: geerlingguy.mac
